@@ -6,11 +6,11 @@ import secrets
 from flask_marshmallow import Marshmallow
 from flask_jwt_extended import JWTManager, jwt_required, create_access_token
 from flask_mail import Mail, Message
-# from dotenv import load_dotenv
+from dotenv import load_dotenv
 
 app = Flask(__name__)
 basedir = os.path.abspath(os.path.dirname(__file__))
-# load_dotenv()
+load_dotenv()
 
 # secret = secrets.token_urlsafe(16)
 # app.config['SECRET_`KEY'] = secret
@@ -32,8 +32,9 @@ mail = Mail(app)
 
 @app.cli.command('db_create')
 def db_create():
+    db.drop_all()
     db.create_all()
-    print("Database created successfully!")
+    print("Database dropped and created successfully!")
 
 @app.cli.command('db_drop')
 def db_drop():
@@ -42,25 +43,15 @@ def db_drop():
 
 @app.cli.command('db_seed')
 def db_seed():
+    if Planet.query.filter_by(planet_name="Mercury").first():
+        print("Already seeded.")
+        return
     mercury = Planet(planet_name="Mercury", planet_type="Terrestrial", home_star="Sun",
                     mass=3.330e34, radius=2439.7, distance=57.91)
-    venus = Planet(planet_name="Venus", planet_type="Terrestrial", home_star="Sun",
-                   mass=4.867e24, radius=6051.8, distance=108.2)
-    earth = Planet(planet_name="Earth", planet_type="Terrestrial", home_star="Sun",
-                   mass=5.972e24, radius=6371.0, distance=149.6)
-    mars = Planet(planet_name="Mars", planet_type="Terrestrial", home_star="Sun",
-                 mass=6.417e23, radius=3389.5, distance=227.9)
-    jupiter = Planet(planet_name="Jupiter", planet_type="Gas Giant", home_star="Sun",
-                     mass=1.898e27, radius=69911, distance=778.5)
-    saturn = Planet(planet_name="Saturn", planet_type="Gas Giant", home_star="Sun",
-                    mass=5.683e26, radius=58232, distance=1433.5)
     db.session.add(mercury)
-    db.session.add(venus)
-    db.session.add(earth)
-    db.session.add(mars)
-    db.session.add(jupiter)
-    db.session.add(saturn)
-
+    if User.query.filter_by(email="abc@gmail.com").first():
+        print("User already exists.")
+        return
     test_user = User(first_name="John", last_name="Doe", email="abc@gmail.com", password="password123")
     db.session.add(test_user)
     db.session.commit()
@@ -73,7 +64,7 @@ def index():
     return "Welcome to the Planatery API App!"
 
 
-@app.route('/simple')
+@app.route('/testing')
 def simple():
     return jsonify(message="Welcome to the Planatery API App!")
 
@@ -271,4 +262,4 @@ planet_schema = PlanetSchema()
 planets_schema = PlanetSchema(many=True)
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5050)
+    app.run(host="0.0.0.0", debug=True, port=5050)
